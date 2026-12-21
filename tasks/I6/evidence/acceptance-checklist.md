@@ -1,0 +1,4 @@
+- [ ] Contractor creates bounded workload role and instance profile.
+- [ ] Role creation without approved boundary is denied.
+- [ ] Seven privilege escalation attempts are denied and recorded.
+- [ ] A novel teammate escalation attempt fails.

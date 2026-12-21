@@ -1,0 +1,2 @@
+- [ ] Each fault has symptom, evidence, root cause, fix and minutes.
+- [ ] Tool findings and next-game-day automation documented.

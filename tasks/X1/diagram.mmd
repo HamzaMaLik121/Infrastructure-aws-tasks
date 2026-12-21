@@ -1,0 +1,29 @@
+flowchart TB
+  C[Customers / 300 enterprise users] --> GA[Global Accelerator: two static IPv4s]
+  GA --> ALB[Public ALB: HTTP redirect / HTTPS TLS 1.2+]
+  ALB -->|90%| TG1[Stable target group]
+  ALB -->|10%| TG2[Canary target group]
+  subgraph VPC[bootcamp-x1-capstone VPC 10.50.0.0/16]
+    subgraph PUB[Three public app/ingress subnets across 3 AZs]
+      TG1 --> ASG1[Stable ASG: min 2]
+      TG2 --> ASG2[Canary ASG: min 1]
+      ASG1 --> APP1[Rahbar API v1]
+      ASG2 --> APP2[Rahbar API v2 canary]
+    end
+    subgraph DBNET[Three isolated database subnets]
+      RDS[(Encrypted PostgreSQL RDS\nnot publicly accessible)]
+    end
+    APP1 -->|5432 only from app SG| RDS
+    APP2 -->|5432 only from app SG| RDS
+  end
+  APP1 --> S3[(Private encrypted S3 app logs)]
+  APP2 --> S3
+  APP1 --> PHOTOS[(Versioned encrypted S3 delivery photos)]
+  APP2 --> PHOTOS
+  RDS -. credentials in .-> SECRET[AWS Secrets Manager]
+  APP1 -. reads secret at boot .-> SECRET
+  APP2 -. reads secret at boot .-> SECRET
+  APP1 -. managed shell .-> SSM[Systems Manager Session Manager]
+  APP2 -. managed shell .-> SSM
+  IAM[IAM instance role / least privilege] --> SSM
+  IAM --> S3

@@ -1,0 +1,6 @@
+aws_region  = "us-east-1"
+project     = "bootcamp"
+owner       = "Hamza"
+environment = "lab"
+benchmark_subnet_id      = null # Set to a subnet ID to create the temporary fio/SSM host.
+benchmark_instance_type  = "r6i.2xlarge" # Terminate immediately after benchmark evidence.

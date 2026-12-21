@@ -1,0 +1,11 @@
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.plan
+terraform.tfvars
+*.pem
+*.key
+.env
+.DS_Store

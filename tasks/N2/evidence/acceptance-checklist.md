@@ -1,0 +1,4 @@
+- [ ] CLI subnet and route table output matches diagram.
+- [ ] Every route is justified.
+- [ ] App and DB subnets do not auto-assign public IPs.
+- [ ] DB route tables have no default route.

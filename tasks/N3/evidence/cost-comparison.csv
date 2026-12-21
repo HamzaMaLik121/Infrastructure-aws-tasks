@@ -1,0 +1,4 @@
+design,nat_gateway_hour_units,nat_hour_rate_usd,nat_hours_month,ipv4_count,ipv4_hour_rate_usd,processed_gb_month,processing_rate_usd_per_gb,nat_hourly_usd,ipv4_monthly_usd,processing_monthly_usd,subtotal_usd,availability_and_operations
+regional_manual_3AZ,3,0.045,730,3,0.005,100,0.045,98.55,10.95,4.50,114.00,Single regional NAT ID; manual EIP per AZ; AZ-local affinity; manual AZ expansion
+zonal_NAT_per_AZ,3,0.045,730,3,0.005,100,0.045,98.55,10.95,4.50,114.00,Three NAT gateways; AZ-local routing; more resources/routes to operate
+single_zonal_NAT,1,0.045,730,1,0.005,100,0.045,32.85,3.65,4.50,41.00,Single-AZ dependency; cross-AZ data transfer from other app AZs excluded

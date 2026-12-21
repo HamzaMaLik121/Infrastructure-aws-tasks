@@ -1,0 +1,5 @@
+- [ ] Inventory every public IPv4 and estimated cost.
+- [ ] Removable addresses and replacements identified.
+- [ ] App reaches IPv6-only internet target.
+- [ ] Inbound IPv6 attempt fails.
+- [ ] Remaining IPv4 dependencies documented.

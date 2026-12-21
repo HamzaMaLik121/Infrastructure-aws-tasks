@@ -1,0 +1,10 @@
+{
+    "AccessKeyMetadata": [
+        {
+            "UserName": "ec2",
+            "AccessKeyId": "REDACTED_ACCESS_KEY_ID",
+            "Status": "Active",
+            "CreateDate": "2026-11-23T16:05:28+00:00"
+        }
+    ]
+}

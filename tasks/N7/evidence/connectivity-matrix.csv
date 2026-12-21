@@ -1,0 +1,13 @@
+source,destination,protocol,port,expected,actual,evidence
+dev,prod,tcp,any,deny,NOT_TESTED,Pending: deploy and verify isolation
+dev,shared-services,tcp,443,allow,NOT_TESTED,Pending: deploy and test shared service
+dev,partner,tcp,any,deny,NOT_TESTED,Pending: deploy and verify isolation
+prod,dev,tcp,any,deny,NOT_TESTED,Pending: deploy and verify isolation
+prod,shared-services,tcp,443,allow,NOT_TESTED,Pending: deploy and test shared service
+prod,partner,tcp,any,deny,NOT_TESTED,Pending: deploy and verify isolation
+shared-services,dev,tcp,443,allow,NOT_TESTED,Pending: deploy and test dev connectivity
+shared-services,prod,tcp,443,allow,NOT_TESTED,Pending: deploy and test prod connectivity
+shared-services,partner,tcp,any,deny,NOT_TESTED,Pending: deploy and verify isolation
+partner,dev-tasks-api,tcp,TBD_API_PORT,allow,NOT_TESTED,Pending: identify actual API listener port and test
+partner,dev-other-resources,tcp,any,deny,NOT_TESTED,Pending: deploy and verify restriction
+partner,prod,tcp,any,deny,NOT_TESTED,Pending: deploy and verify isolation

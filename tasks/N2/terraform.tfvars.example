@@ -1,0 +1,9 @@
+aws_region  = "us-east-1"
+owner       = "Hamza"
+project     = "bootcamp"
+environment = "lab"
+
+# Keep disabled for the initial N2 deployment.
+# Enable after N8 has created the VPC IPv6 association.
+enable_app_ipv6 = false
+# vpc_ipv6_cidr = "replace-with-the-N8-output"

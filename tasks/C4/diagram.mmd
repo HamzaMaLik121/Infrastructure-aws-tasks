@@ -1,0 +1,7 @@
+flowchart LR
+  VOL[EBS / RDS resources tagged BackupPlan=C4] --> PLAN[AWS Backup plan\nDaily 7 days + weekly 28 days]
+  PLAN --> VAULT[(Primary vault\nus-east-1)]
+  PLAN --> COPY[Cross-region copy]
+  COPY --> DR[(DR vault\nap-southeast-1)]
+  VAULT --> RESTORE[Different-AZ restore drill]
+  DR --> RESTORE2[Singapore restore drill]

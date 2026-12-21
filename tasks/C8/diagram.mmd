@@ -1,0 +1,15 @@
+flowchart TB
+  U[Customer / tester] -->|HTTP 80 / HTTPS 443| LB[Application Load Balancer]
+  LB -->|stable weighted target| ST[Stable ASG / EC2]
+  LB -->|canary weighted target| CN[Canary ASG / EC2]
+  ST --> LOG[(Private S3 log bucket)]
+  CN --> LOG
+  ST -. SSM managed access .-> SSM[AWS Systems Manager]
+  CN -. SSM managed access .-> SSM
+  subgraph C8 ["C8 — TLS ingress, stable addresses and canary traffic"]
+    LB
+    ST
+    CN
+    LOG
+    SSM
+  end

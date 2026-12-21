@@ -1,0 +1,5 @@
+- [ ] Findings list includes last-used evidence.
+- [ ] One policy is reduced with before/after diff.
+- [ ] Contractor cannot sign in or use keys.
+- [ ] Contractor-created workload roles still work.
+- [ ] Reusable checklist is complete.

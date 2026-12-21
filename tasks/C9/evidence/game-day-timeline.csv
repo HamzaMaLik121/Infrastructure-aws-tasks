@@ -1,0 +1,7 @@
+phase,planned_event,actual_timestamp_utc,operator,customer_error_rate,healthy_capacity,notes
+announcement,Declare AZ impairment,,,,,Pending approved exercise
+first_action,Confirm alarm and start runbook,,,,,Pending approved exercise
+traffic_move,Remove impaired AZ from ASG placement,,,,,Pending approved exercise
+capacity_rebuild,Verify instances and ALB targets in remaining AZs,,,,,Pending approved exercise
+recovery,Confirm impaired AZ is healthy,,,,,Pending approved exercise
+return,Restore balanced three-AZ placement,,,,,Pending approved exercise

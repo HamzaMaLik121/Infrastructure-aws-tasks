@@ -1,0 +1,27 @@
+flowchart TB
+    TGW[Transit Gateway]
+
+    DEV[Existing N2 Dev VPC<br/>10.0.0.0/16]
+    PROD[N7 Production VPC<br/>10.2.0.0/16]
+    SHARED[N7 Shared Services VPC<br/>10.3.0.0/16]
+    PARTNER[N7 Partner VPC<br/>10.100.0.0/16]
+
+    API[Dedicated tasks-api subnets<br/>10.0.80.0/24<br/>10.0.81.0/24<br/>10.0.82.0/24]
+    DNS[Private Route 53 zone<br/>internal.bootcamp]
+
+    DEV --- TGW
+    PROD --- TGW
+    SHARED --- TGW
+    PARTNER --- TGW
+
+    TGW -->|Dev to shared only| SHARED
+    TGW -->|Prod to shared only| SHARED
+    TGW -->|Shared to dev and prod| DEV
+    TGW -->|Shared to dev and prod| PROD
+    PARTNER -->|API subnet prefixes only| API
+    API -->|Partner return route| TGW
+
+    DNS --- SHARED
+    DNS -. associated .- DEV
+    DNS -. associated .- PROD
+    DNS -. associated .- PARTNER

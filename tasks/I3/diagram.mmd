@@ -1,0 +1,19 @@
+flowchart TD
+  subgraph VPC[Default VPC — 172.31.0.0/16]
+    subgraph Private[Private subnet — 172.31.240.0/24 — AZ us-east-1d]
+      Notes["EC2 notes-api<br/>Role: I3-notes-api"]
+      Tasks["EC2 tasks-api<br/>Role: I3-tasks-api"]
+      Nightly["EC2 nightly reconciliation<br/>Role: I3-nightly-reconciliation"]
+    end
+    NAT["NAT Gateway — public subnet<br/>subnet and AZ from evidence"]
+  end
+  S3[("S3 workload bucket<br/>photos/ · pod/ · reports/")]
+  IMDS["IMDSv2 temporary credentials"]
+  Notes --> IMDS
+  Tasks --> IMDS
+  Nightly --> IMDS
+  Notes -->|read/write photos/| S3
+  Tasks -->|read/write pod/| S3
+  Nightly -->|read photos/, pod/; write reports/| S3
+  Private --> NAT
+  NAT --> IGW["Internet Gateway — outbound path"]

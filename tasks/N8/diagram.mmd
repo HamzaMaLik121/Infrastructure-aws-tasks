@@ -1,0 +1,4 @@
+flowchart LR
+App -->|IPv6 outbound| EIGW --> Internet
+Internet -. unsolicited inbound blocked .-> App
+App -->|IPv4| NAT

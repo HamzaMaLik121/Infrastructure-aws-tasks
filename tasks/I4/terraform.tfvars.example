@@ -1,0 +1,6 @@
+aws_region = "us-east-1"
+owner = "Hamza"
+project = "bootcamp"
+environment = "lab"
+vendor_account_id = "REPLACE_WITH_PARTNER_12_DIGIT_ACCOUNT_ID"
+external_id = "REPLACE_WITH_RANDOM_SHARED_EXTERNAL_ID"

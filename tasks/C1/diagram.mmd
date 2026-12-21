@@ -1,0 +1,7 @@
+flowchart TB
+  L[EC2 launch request] --> MD[Regional metadata defaults\nIMDSv2 required / hop limit 1]
+  L --> EB[Encrypted EBS by default]
+  EC2[New EC2 instances and EBS volumes] --> CFG[AWS Config recorder]
+  CFG --> RULE[REQUIRED_TAGS rule\nProject / Owner / Env]
+  RULE --> NON[NON_COMPLIANT finding]
+  CFG --> S3[(Private Config delivery bucket)]

@@ -1,0 +1,5 @@
+- [ ] Named engineer opens shell to private app EC2.
+- [ ] PostgreSQL reached by SSM port forwarding.
+- [ ] No admin port open to 0.0.0.0/0.
+- [ ] Session log identifies person and time.
+- [ ] Removing one permission blocks next session.

@@ -1,0 +1,4 @@
+- [ ] Reachability matrix tests allowed and denied flows.
+- [ ] Attacking range blocked after substituting tester IP.
+- [ ] Broken rule detected in Flow Logs.
+- [ ] Explain stateful SG vs stateless NACL.

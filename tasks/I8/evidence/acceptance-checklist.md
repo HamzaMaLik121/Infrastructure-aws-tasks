@@ -1,0 +1,4 @@
+- [ ] Reproduce all six symptoms in instructor sandbox.
+- [ ] Identify each root cause.
+- [ ] Apply least-privilege fix and retest.
+- [ ] Save before/after evidence for each incident.

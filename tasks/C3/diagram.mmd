@@ -1,0 +1,5 @@
+flowchart TB
+  SUB[Benchmark subnet in one AZ] --> HOST[Temporary r6i.2xlarge fio host\nSSM managed / no inbound ports]
+  HOST --> BASE[(100 GiB gp3 baseline\n3k IOPS / 125 MiB/s)]
+  HOST --> PERF[(100 GiB gp3 benchmark\n12k IOPS / 500 MiB/s)]
+  HOST --> RESULT[fio output / compare EBS instance limits]

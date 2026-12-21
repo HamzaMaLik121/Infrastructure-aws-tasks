@@ -1,0 +1,32 @@
+flowchart TD
+  subgraph Identity[Identity and access — task track I]
+    Human[Named staff identities and MFA]
+    Workload[IAM workload roles]
+    Vendor[Partner cross-account role]
+  end
+  subgraph Network[Network — task track N]
+    IGW[Internet Gateway]
+    Public[Public subnets: load balancers]
+    Private[Private app subnets]
+    DB[Isolated database subnets]
+    NAT[NAT Gateway for approved private egress]
+  end
+  subgraph Compute[Compute and release — task track C]
+    ALB[Load balancer]
+    ASG[EC2 Auto Scaling group]
+    App[Web and API instances]
+    EBS[EBS volumes]
+  end
+  S3[(S3: delivery photos and proof of delivery)]
+  RDS[(PostgreSQL / database tier)]
+  Human --> Identity
+  Workload --> App
+  Vendor --> Identity
+  IGW --> Public
+  Public --> ALB --> ASG --> App
+  App --> DB --> RDS
+  App --> S3
+  Private --> NAT --> IGW
+  App --> EBS
+
+  Note[Planning view only — not every task component is deployed. Replace names, CIDRs and AZs with verified values before presenting as-built architecture.]

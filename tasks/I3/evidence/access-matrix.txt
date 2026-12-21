@@ -1,0 +1,23 @@
+notes-api                 s3:GetObject    arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1/photos/test-object expected=allowed  actual=allowed
+notes-api                 s3:PutObject    arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1/photos/test-object expected=allowed  actual=allowed
+notes-api                 s3:GetObject    arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1/pod/test-object expected=denied   actual=implicitDeny
+notes-api                 s3:PutObject    arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1/pod/test-object expected=denied   actual=implicitDeny
+notes-api                 s3:GetObject    arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1/reports/test-object expected=denied   actual=implicitDeny
+notes-api                 s3:PutObject    arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1/reports/test-object expected=denied   actual=implicitDeny
+notes-api                 s3:ListBucket   arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1 expected=denied   actual=implicitDeny
+tasks-api                 s3:GetObject    arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1/photos/test-object expected=denied   actual=implicitDeny
+tasks-api                 s3:PutObject    arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1/photos/test-object expected=denied   actual=implicitDeny
+tasks-api                 s3:GetObject    arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1/pod/test-object expected=allowed  actual=allowed
+tasks-api                 s3:PutObject    arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1/pod/test-object expected=allowed  actual=allowed
+tasks-api                 s3:GetObject    arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1/reports/test-object expected=denied   actual=implicitDeny
+tasks-api                 s3:PutObject    arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1/reports/test-object expected=denied   actual=implicitDeny
+tasks-api                 s3:ListBucket   arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1 expected=denied   actual=implicitDeny
+nightly-reconciliation    s3:GetObject    arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1/photos/test-object expected=allowed  actual=allowed
+nightly-reconciliation    s3:PutObject    arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1/photos/test-object expected=denied   actual=implicitDeny
+nightly-reconciliation    s3:GetObject    arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1/pod/test-object expected=allowed  actual=allowed
+nightly-reconciliation    s3:PutObject    arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1/pod/test-object expected=denied   actual=implicitDeny
+nightly-reconciliation    s3:GetObject    arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1/reports/test-object expected=denied   actual=implicitDeny
+nightly-reconciliation    s3:PutObject    arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1/reports/test-object expected=allowed  actual=allowed
+nightly-reconciliation    s3:ListBucket   arn:aws:s3:::bootcamp-i3-workloads-418059030300-us-east-1 expected=denied   actual=implicitDeny
+PASS: All expected access decisions matched.
+s decisions matched.

@@ -1,0 +1,10 @@
+vpc,az,tier,cidr,usable_ipv4_after_aws_reserves
+mumbai-dev,AZ-a,public,10.0.0.0/24,251
+mumbai-dev,AZ-b,public,10.0.1.0/24,251
+mumbai-dev,AZ-c,public,10.0.2.0/24,251
+mumbai-dev,AZ-a,app,10.0.16.0/20,4091
+mumbai-dev,AZ-b,app,10.0.32.0/20,4091
+mumbai-dev,AZ-c,app,10.0.48.0/20,4091
+mumbai-dev,AZ-a,database,10.0.64.0/24,251
+mumbai-dev,AZ-b,database,10.0.65.0/24,251
+mumbai-dev,AZ-c,database,10.0.66.0/24,251

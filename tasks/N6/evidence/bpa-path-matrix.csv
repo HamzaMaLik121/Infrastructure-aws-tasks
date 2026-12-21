@@ -1,0 +1,6 @@
+path,before_actual,after_actual,expected_after,evidence,status
+Internet -> deliberately open N6 test instance TCP/8080,NOT_TESTED,NOT_TESTED,blocked,evidence/bpa-paths-before.txt and evidence/bpa-paths-after.txt,PENDING
+Internet -> public ALB HTTPS/443,NOT_TESTED,NOT_TESTED,reachable,evidence/bpa-paths-before.txt and evidence/bpa-paths-after.txt,PENDING
+Private app -> internet through NAT IPv4,NOT_TESTED,NOT_TESTED,reachable,evidence/nat-egress-INSTANCE_ID.json,PENDING
+Internet -> app instance directly,NOT_TESTED,NOT_TESTED,blocked,Record actual test and evidence,PENDING
+Internet -> database instance directly,NOT_TESTED,NOT_TESTED,blocked,Record actual test and evidence,PENDING

@@ -1,0 +1,5 @@
+- [ ] Partner assumes role with agreed external ID.
+- [ ] AssumeRole without the external ID is denied.
+- [ ] Role reads EC2 inventory and CloudWatch metrics but no S3 objects.
+- [ ] CloudTrail identifies the partner account.
+- [ ] Revoking trust blocks the next request.

@@ -1,0 +1,16 @@
+{
+    "AccessKeyMetadata": [
+        {
+            "UserName": "assignment",
+            "AccessKeyId": "REDACTED_ACCESS_KEY_ID",
+            "Status": "Active",
+            "CreateDate": "2026-11-16T17:48:21+00:00"
+        },
+        {
+            "UserName": "assignment",
+            "AccessKeyId": "REDACTED_ACCESS_KEY_ID",
+            "Status": "Active",
+            "CreateDate": "2026-12-19T08:16:45+00:00"
+        }
+    ]
+}

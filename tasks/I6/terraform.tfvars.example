@@ -1,0 +1,6 @@
+aws_region = "us-east-1"
+owner = "Hamza"
+project = "bootcamp"
+environment = "lab"
+contractor_username = "I6-lab-contractor"
+workload_bucket_arn = "arn:aws:s3:::REPLACE_APPROVED_WORKLOAD_BUCKET"\n

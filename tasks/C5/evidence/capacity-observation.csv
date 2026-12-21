@@ -1,0 +1,6 @@
+utc_timestamp,phase,virtual_users,request_rate,p95_ms,error_rate,stable_desired,stable_in_service,canary_desired,scaling_reason
+,baseline,,,,,,,,baseline
+,campaign-pre-scale,,,,,,,,scheduled campaign action
+,rush-5x,,,,,,,,target tracking / scheduled capacity
+,nightly-job,,,,,,,,checkpointed batch workload
+,scale-down,,,,,,,,scheduled return to baseline

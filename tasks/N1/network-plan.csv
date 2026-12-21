@@ -1,0 +1,11 @@
+network,region,cidr,purpose,status
+mumbai-dev,Mumbai,10.0.0.0/16,Development VPC,Existing N2 design
+mumbai-staging,Mumbai,10.1.0.0/16,Staging VPC,Reserved
+mumbai-prod,Mumbai,10.2.0.0/16,Production VPC,Reserved
+mumbai-shared,Mumbai,10.3.0.0/16,Shared monitoring and DNS,Reserved
+singapore-dev,Singapore,10.16.0.0/16,Disaster recovery development VPC,Reserved
+singapore-staging,Singapore,10.17.0.0/16,Staging VPC,Reserved
+singapore-prod,Singapore,10.18.0.0/16,Production VPC,Reserved
+singapore-shared,Singapore,10.19.0.0/16,Shared monitoring and DNS,Reserved
+partner,External,10.100.0.0/16,Partner warehouse VPC,N7 design
+office,External,192.168.0.0/16,Corporate office network,Reserved

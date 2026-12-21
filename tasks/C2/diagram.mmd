@@ -1,0 +1,7 @@
+flowchart LR
+  DEV[Release pipeline / operator] -->|immutable artifact| S3[(Versioned S3 releases bucket)]
+  DEV -->|update one pointer| PARAM[SSM Parameter Store\n/current]
+  PARAM --> DOC[SSM Command document]
+  DOC --> EC2[SSM-managed EC2 instance]
+  EC2 --> REPORT[release file + release history]
+  S3 -->|previous version| ROLLBACK[Rollback artifact]

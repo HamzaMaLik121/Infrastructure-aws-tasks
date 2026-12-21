@@ -1,0 +1,8 @@
+aws_region          = "ap-south-1"
+assignment_username = "assignment"
+owner_tag           = "Hamza"
+
+developer_usernames = ["developer-01", "developer-02", "developer-03", "developer-04"]
+contractor_username = "devops-contractor"
+finance_username    = "finance-manager"
+auditor_usernames   = ["auditor-01", "auditor-02"]

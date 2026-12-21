@@ -1,0 +1,17 @@
+aws_region   = "us-east-1"
+owner        = "Hamza"
+project      = "bootcamp"
+environment  = "lab"
+
+# N2 must be applied first.
+# Find the three N2 private app route-table IDs and place them here.
+dev_route_table_ids = []
+
+# Do not guess this. Set only after verifying the actual application listener.
+tasks_api_port = null
+
+# Set these only after the actual private services exist.
+tasks_api_private_endpoint   = null
+shared_monitoring_endpoint   = null
+
+private_zone_name = "internal.bootcamp"

@@ -1,0 +1,39 @@
+{
+    "Groups": [
+        {
+            "Path": "/",
+            "GroupName": "I2-Auditors",
+            "GroupId": "AGPAWCVSCR4OCR3MDM774",
+            "Arn": "arn:aws:iam::418059030300:group/I2-Auditors",
+            "CreateDate": "2026-12-19T11:21:40+00:00"
+        },
+        {
+            "Path": "/",
+            "GroupName": "I2-CTO-Admins",
+            "GroupId": "AGPAWCVSCR4OCCD6T6DQ3",
+            "Arn": "arn:aws:iam::418059030300:group/I2-CTO-Admins",
+            "CreateDate": "2026-12-19T11:21:40+00:00"
+        },
+        {
+            "Path": "/",
+            "GroupName": "I2-Developers",
+            "GroupId": "AGPAWCVSCR4ODISPFBQU3",
+            "Arn": "arn:aws:iam::418059030300:group/I2-Developers",
+            "CreateDate": "2026-12-19T11:21:39+00:00"
+        },
+        {
+            "Path": "/",
+            "GroupName": "I2-DevOps-Contractor",
+            "GroupId": "AGPAWCVSCR4OEBTGZMBI6",
+            "Arn": "arn:aws:iam::418059030300:group/I2-DevOps-Contractor",
+            "CreateDate": "2026-12-19T11:21:39+00:00"
+        },
+        {
+            "Path": "/",
+            "GroupName": "I2-Finance",
+            "GroupId": "AGPAWCVSCR4OIYZKVQI5W",
+            "Arn": "arn:aws:iam::418059030300:group/I2-Finance",
+            "CreateDate": "2026-12-19T11:21:39+00:00"
+        }
+    ]
+}

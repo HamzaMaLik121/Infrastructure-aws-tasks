@@ -1,0 +1,20 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadPhotosAndPod",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": [
+        "@@BUCKET_ARN@@/photos/*",
+        "@@BUCKET_ARN@@/pod/*"
+      ]
+    },
+    {
+      "Sid": "WriteReports",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "@@BUCKET_ARN@@/reports/*"
+    }
+  ]
+}

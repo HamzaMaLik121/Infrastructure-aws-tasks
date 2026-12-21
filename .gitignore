@@ -1,0 +1,15 @@
+# Terraform working files and providers (large, rebuilt by terraform init)
+.terraform/
+*.tfplan
+tfplan
+
+# State and local variable files (may contain secrets)
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# Local logs and OS files
+docs/apply-all-*.log
+.DS_Store

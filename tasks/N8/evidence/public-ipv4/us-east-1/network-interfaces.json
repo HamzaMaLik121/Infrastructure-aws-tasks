@@ -1,0 +1,50 @@
+{
+    "NetworkInterfaces": [
+        {
+            "Attachment": {
+                "AttachTime": "2026-11-17T05:31:22+00:00",
+                "AttachmentId": "eni-attach-017e0e7dfb2d642cb",
+                "DeleteOnTermination": true,
+                "DeviceIndex": 0,
+                "NetworkCardIndex": 0,
+                "InstanceId": "i-08e9a71800df88eea",
+                "InstanceOwnerId": "418059030300",
+                "Status": "attached"
+            },
+            "AvailabilityZone": "us-east-1a",
+            "Description": "",
+            "Groups": [
+                {
+                    "GroupId": "sg-02a94fc22d24c4d49",
+                    "GroupName": "launch-wizard-10"
+                }
+            ],
+            "InterfaceType": "interface",
+            "Ipv6Addresses": [],
+            "MacAddress": "02:ff:ef:06:80:8b",
+            "NetworkInterfaceId": "eni-0f0e524d103933bd3",
+            "OwnerId": "418059030300",
+            "PrivateDnsName": "ip-172-31-1-9.ec2.internal",
+            "PublicDnsName": "",
+            "PrivateIpAddress": "172.31.1.9",
+            "PrivateIpAddresses": [
+                {
+                    "Primary": true,
+                    "PrivateDnsName": "ip-172-31-1-9.ec2.internal",
+                    "PrivateIpAddress": "172.31.1.9"
+                }
+            ],
+            "RequesterManaged": false,
+            "SourceDestCheck": true,
+            "Status": "in-use",
+            "SubnetId": "subnet-0923c33fc3dd0efd9",
+            "TagSet": [],
+            "VpcId": "vpc-01c615ffba78848ef",
+            "Operator": {
+                "Managed": false,
+                "HiddenByDefault": false
+            },
+            "AvailabilityZoneId": "use1-az1"
+        }
+    ]
+}

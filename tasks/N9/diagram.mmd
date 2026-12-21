@@ -1,0 +1,8 @@
+flowchart TD
+Complaint --> FlowLogs
+Complaint --> ReachabilityAnalyzer
+Complaint --> DNSRouteChecks
+FlowLogs --> RootCause
+ReachabilityAnalyzer --> RootCause
+DNSRouteChecks --> RootCause
+RootCause --> FixRetest

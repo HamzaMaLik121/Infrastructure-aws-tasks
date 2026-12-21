@@ -1,0 +1,4 @@
+- [ ] All app subnets reach internet; DB does not.
+- [ ] Egress IPs stable for instance replacement.
+- [ ] AZ-loss behavior demonstrated or shown by configuration.
+- [ ] Three-design monthly cost table; no unattached EIPs after teardown.

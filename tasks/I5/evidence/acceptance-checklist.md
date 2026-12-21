@@ -1,0 +1,4 @@
+- [ ] Each squad can manage its own instances.
+- [ ] Each squad is denied actions on the other squad.
+- [ ] A fifth developer joins without policy edits.
+- [ ] Two tag takeover attempts fail.

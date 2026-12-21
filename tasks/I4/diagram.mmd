@@ -1,0 +1,5 @@
+flowchart LR
+Vendor[Partner account] -->|AssumeRole + ExternalId| Role[I4 monitoring role]
+Role --> EC2[EC2 inventory]
+Role --> CW[CloudWatch metrics]
+Role -. denied .-> S3[S3 objects]

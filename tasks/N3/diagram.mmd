@@ -1,0 +1,6 @@
+flowchart LR
+AppA --> RNAT[Regional NAT]
+AppB --> RNAT
+AppC --> RNAT
+RNAT --> IGW
+DB -. no default route .-> DB

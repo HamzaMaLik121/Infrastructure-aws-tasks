@@ -1,0 +1,24 @@
+flowchart TD
+    Internet((Internet))
+    subgraph Region["us-east-1 — regional account control"]
+        BPA["VPC BPA: block-ingress"]
+        subgraph VPC["N2 dev VPC"]
+            IGW["Internet Gateway"]
+            ALB["Public ALB subnets"]
+            EX["Approved BPA subnet exclusions"]
+            APP["Private app subnets"]
+            DB["Isolated database subnets"]
+            NAT["NAT Gateway"]
+            FIX["N6 test instance\nPublic IP + open TCP/8080"]
+            IGW --> ALB
+            IGW --> FIX
+            APP --> NAT --> IGW
+            APP --> DB
+        end
+        BPA -->|"Blocks inbound IGW traffic"| FIX
+        BPA -->|"Blocks direct inbound traffic"| APP
+        BPA -->|"Blocks direct inbound traffic"| DB
+        BPA --> EX
+        EX --> ALB
+    end
+    Internet --> IGW

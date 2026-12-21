@@ -1,0 +1,24 @@
+flowchart TB
+    subgraph Mumbai["Mumbai region"]
+        MD["Dev 10.0.0.0/16"]
+        MS["Staging 10.1.0.0/16"]
+        MP["Production 10.2.0.0/16"]
+        MSH["Shared services 10.3.0.0/16"]
+    end
+
+    subgraph Singapore["Singapore region"]
+        SD["Dev 10.16.0.0/16"]
+        SS["Staging 10.17.0.0/16"]
+        SP["Production 10.18.0.0/16"]
+        SSH["Shared services 10.19.0.0/16"]
+    end
+
+    Partner["Partner warehouse 10.100.0.0/16"]
+    Office["Office network 192.168.0.0/16"]
+
+    MD --- MSH
+    MP --- MSH
+    SD --- SSH
+    SP --- SSH
+    Partner -. "Future private connection" .- MD
+    Office -. "Future private connection" .- MD

@@ -1,0 +1,5 @@
+flowchart TD
+Tracking[Tracking principal tag] --> ABAC[Shared ABAC policy]
+Pickups[Pickups principal tag] --> ABAC
+ABAC --> Own[Matching squad resources]
+ABAC -. deny .-> Other[Other squad resources]

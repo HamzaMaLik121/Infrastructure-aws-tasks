@@ -1,0 +1,90 @@
+{
+    "Users": [
+        {
+            "Path": "/",
+            "UserName": "assignment",
+            "UserId": "AIDAWCVSCR4OGOMJVRCSM",
+            "Arn": "arn:aws:iam::418059030300:user/assignment",
+            "CreateDate": "2026-11-16T17:48:00+00:00",
+            "PasswordLastUsed": "2026-12-19T19:46:36+00:00"
+        },
+        {
+            "Path": "/",
+            "UserName": "auditor-01",
+            "UserId": "AIDAWCVSCR4OE4JZNZSEG",
+            "Arn": "arn:aws:iam::418059030300:user/auditor-01",
+            "CreateDate": "2026-12-19T11:21:40+00:00"
+        },
+        {
+            "Path": "/",
+            "UserName": "auditor-02",
+            "UserId": "AIDAWCVSCR4OKFQGUXMIE",
+            "Arn": "arn:aws:iam::418059030300:user/auditor-02",
+            "CreateDate": "2026-12-19T11:21:40+00:00"
+        },
+        {
+            "Path": "/",
+            "UserName": "developer-01",
+            "UserId": "AIDAWCVSCR4OK7BXSPWCA",
+            "Arn": "arn:aws:iam::418059030300:user/developer-01",
+            "CreateDate": "2026-12-19T11:21:39+00:00",
+            "PasswordLastUsed": "2026-12-19T11:33:41+00:00"
+        },
+        {
+            "Path": "/",
+            "UserName": "developer-02",
+            "UserId": "AIDAWCVSCR4OM4VP4VCWU",
+            "Arn": "arn:aws:iam::418059030300:user/developer-02",
+            "CreateDate": "2026-12-19T11:21:40+00:00"
+        },
+        {
+            "Path": "/",
+            "UserName": "developer-03",
+            "UserId": "AIDAWCVSCR4OAPMPMV7D5",
+            "Arn": "arn:aws:iam::418059030300:user/developer-03",
+            "CreateDate": "2026-12-19T11:21:39+00:00"
+        },
+        {
+            "Path": "/",
+            "UserName": "developer-04",
+            "UserId": "AIDAWCVSCR4OAE2TEGD2T",
+            "Arn": "arn:aws:iam::418059030300:user/developer-04",
+            "CreateDate": "2026-12-19T11:21:40+00:00"
+        },
+        {
+            "Path": "/",
+            "UserName": "devops-contractor",
+            "UserId": "AIDAWCVSCR4OCUNLWF6TB",
+            "Arn": "arn:aws:iam::418059030300:user/devops-contractor",
+            "CreateDate": "2026-12-19T11:21:39+00:00"
+        },
+        {
+            "Path": "/",
+            "UserName": "ec2",
+            "UserId": "AIDAWCVSCR4OOHWKY2OOK",
+            "Arn": "arn:aws:iam::418059030300:user/ec2",
+            "CreateDate": "2026-11-23T16:05:00+00:00"
+        },
+        {
+            "Path": "/",
+            "UserName": "finance-manager",
+            "UserId": "AIDAWCVSCR4ONL7BUVQOY",
+            "Arn": "arn:aws:iam::418059030300:user/finance-manager",
+            "CreateDate": "2026-12-19T11:21:39+00:00"
+        },
+        {
+            "Path": "/",
+            "UserName": "mac",
+            "UserId": "AIDAWCVSCR4OJVYVBOBIR",
+            "Arn": "arn:aws:iam::418059030300:user/mac",
+            "CreateDate": "2026-09-18T05:49:32+00:00"
+        },
+        {
+            "Path": "/",
+            "UserName": "shoplite-github-deploy",
+            "UserId": "AIDAWCVSCR4OHF52ZBIHN",
+            "Arn": "arn:aws:iam::418059030300:user/shoplite-github-deploy",
+            "CreateDate": "2026-11-23T15:56:29+00:00"
+        }
+    ]
+}

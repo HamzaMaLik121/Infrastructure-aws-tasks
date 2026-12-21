@@ -1,0 +1,6 @@
+aws_region   = "us-east-1"
+project      = "bootcamp"
+owner        = "Hamza"
+environment  = "lab"
+certificate_arn = null # Set to a validated ACM certificate ARN for HTTPS tests.
+# Set the database password outside this file: export TF_VAR_db_password='a-unique-lab-password'

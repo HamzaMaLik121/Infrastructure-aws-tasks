@@ -1,0 +1,12 @@
+{
+    "AttachedPolicies": [
+        {
+            "PolicyName": "I2-Require-MFA-For-API-Access",
+            "PolicyArn": "arn:aws:iam::418059030300:policy/I2-Require-MFA-For-API-Access"
+        },
+        {
+            "PolicyName": "I2-Contractor-Configuration-Read",
+            "PolicyArn": "arn:aws:iam::418059030300:policy/I2-Contractor-Configuration-Read"
+        }
+    ]
+}

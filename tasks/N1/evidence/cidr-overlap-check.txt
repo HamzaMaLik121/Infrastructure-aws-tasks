@@ -1,0 +1,12 @@
+mumbai-dev             10.0.0.0/16        Mumbai       Development VPC
+mumbai-staging         10.1.0.0/16        Mumbai       Staging VPC
+mumbai-prod            10.2.0.0/16        Mumbai       Production VPC
+mumbai-shared          10.3.0.0/16        Mumbai       Shared monitoring and DNS
+singapore-dev          10.16.0.0/16       Singapore    Disaster recovery development VPC
+singapore-staging      10.17.0.0/16       Singapore    Staging VPC
+singapore-prod         10.18.0.0/16       Singapore    Production VPC
+singapore-shared       10.19.0.0/16       Singapore    Shared monitoring and DNS
+partner                10.100.0.0/16      External     Partner warehouse VPC
+office                 192.168.0.0/16     External     Corporate office network
+
+PASS: 10 networks; 45 pairwise checks; zero overlaps.

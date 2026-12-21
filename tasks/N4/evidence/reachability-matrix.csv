@@ -1,0 +1,11 @@
+source,destination,protocol,port,expected,actual,evidence_file
+Internet,ALB,tcp,80,allow,,
+Internet,ALB,tcp,443,allow,,
+Internet,App,tcp,8080,deny,,
+Internet,Database,tcp,5432,deny,,
+ALB,App,tcp,8080,allow,,
+ALB,Database,tcp,5432,deny,,
+App,Database,tcp,5432,allow,,
+App,Internet, tcp,443,allow,N5 SSM outbound via NAT,
+App,SSM endpoints,tcp,443,allow,N5 SSM agent,
+Partner/attacker,App,any,any,deny,,
