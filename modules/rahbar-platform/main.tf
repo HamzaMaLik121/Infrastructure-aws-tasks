@@ -24,9 +24,12 @@ data "aws_ami" "al2023" {
 locals {
   azs                   = slice(data.aws_availability_zones.available.names, 0, 3)
   common_tags           = { Project = var.project, Owner = var.owner, Env = var.environment }
-  public_cidrs          = [for i in range(3) : cidrsubnet(var.vpc_cidr, 8, i)]
-  app_cidrs             = [for i in range(3) : cidrsubnet(var.vpc_cidr, 4, i + 1)]
-  db_cidrs              = [for i in range(3) : cidrsubnet(var.vpc_cidr, 8, i + 10)]
+  shared                = var.shared_vpc_id != null
+  vpc_id                = local.shared ? var.shared_vpc_id : one(aws_vpc.this[*].id)
+  network_cidr          = local.shared ? "10.0.0.0/16" : var.vpc_cidr
+  public_cidrs          = local.shared ? [for i in range(3) : cidrsubnet(var.shared_subnet_base_cidr, 4, i)] : [for i in range(3) : cidrsubnet(var.vpc_cidr, 8, i)]
+  app_cidrs             = local.shared ? [for i in range(3) : cidrsubnet(var.shared_subnet_base_cidr, 4, i + 4)] : [for i in range(3) : cidrsubnet(var.vpc_cidr, 4, i + 1)]
+  db_cidrs              = local.shared ? [for i in range(3) : cidrsubnet(var.shared_subnet_base_cidr, 4, i + 10)] : [for i in range(3) : cidrsubnet(var.vpc_cidr, 8, i + 10)]
   app_script_path       = "${path.module}/../../capstone/rahbar-api/server.py"
   rollback_listener_arn = var.certificate_arn == null ? aws_lb_listener.http.arn : aws_lb_listener.https[0].arn
   user_data             = <<-USERDATA
@@ -87,7 +90,32 @@ locals {
   USERDATA
 }
 
+data "aws_route_tables" "shared_public" {
+  count = local.shared ? 1 : 0
+  filter {
+    name   = "vpc-id"
+    values = [var.shared_vpc_id]
+  }
+  filter {
+    name   = "tag:Name"
+    values = ["N2-public-rt"]
+  }
+}
+
+data "aws_route_tables" "shared_app" {
+  count = local.shared ? 1 : 0
+  filter {
+    name   = "vpc-id"
+    values = [var.shared_vpc_id]
+  }
+  filter {
+    name   = "tag:Tier"
+    values = ["app"]
+  }
+}
+
 resource "aws_vpc" "this" {
+  count                = local.shared ? 0 : 1
   cidr_block           = var.vpc_cidr
   enable_dns_support   = true
   enable_dns_hostnames = true
@@ -95,13 +123,14 @@ resource "aws_vpc" "this" {
 }
 
 resource "aws_internet_gateway" "this" {
-  vpc_id = aws_vpc.this.id
+  count  = local.shared ? 0 : 1
+  vpc_id = local.vpc_id
   tags   = merge(local.common_tags, { Name = "${var.name}-igw" })
 }
 
 resource "aws_subnet" "public" {
   count                   = 3
-  vpc_id                  = aws_vpc.this.id
+  vpc_id                  = local.vpc_id
   availability_zone       = local.azs[count.index]
   cidr_block              = local.public_cidrs[count.index]
   map_public_ip_on_launch = false
@@ -112,24 +141,28 @@ resource "aws_subnet" "public" {
 }
 
 resource "aws_route_table" "public" {
-  vpc_id = aws_vpc.this.id
-  route {
-    cidr_block = "0.0.0.0/0"
-    gateway_id = aws_internet_gateway.this.id
-  }
-  tags = merge(local.common_tags, { Name = "${var.name}-public-rt" })
+  count  = local.shared ? 0 : 1
+  vpc_id = local.vpc_id
+  tags   = merge(local.common_tags, { Name = "${var.name}-public-rt" })
+}
+
+resource "aws_route" "public_default" {
+  count                  = local.shared ? 0 : 1
+  route_table_id         = aws_route_table.public[0].id
+  destination_cidr_block = "0.0.0.0/0"
+  gateway_id             = aws_internet_gateway.this[0].id
 }
 
 resource "aws_route_table_association" "public" {
   count          = 3
   subnet_id      = aws_subnet.public[count.index].id
-  route_table_id = aws_route_table.public.id
+  route_table_id = local.shared ? data.aws_route_tables.shared_public[0].ids[0] : aws_route_table.public[0].id
 }
 
 # Private application tier: no public IPs; outbound internet only through NAT.
 resource "aws_subnet" "app" {
   count                   = 3
-  vpc_id                  = aws_vpc.this.id
+  vpc_id                  = local.vpc_id
   availability_zone       = local.azs[count.index]
   cidr_block              = local.app_cidrs[count.index]
   map_public_ip_on_launch = false
@@ -140,37 +173,40 @@ resource "aws_subnet" "app" {
 }
 
 resource "aws_eip" "nat" {
-  count  = 3
+  count  = local.shared ? 0 : 3
   domain = "vpc"
   tags   = merge(local.common_tags, { Name = "${var.name}-nat-eip-${count.index + 1}" })
 }
 
 resource "aws_nat_gateway" "this" {
-  count         = 3
+  count         = local.shared ? 0 : 3
   allocation_id = aws_eip.nat[count.index].id
   subnet_id     = aws_subnet.public[count.index].id
   tags          = merge(local.common_tags, { Name = "${var.name}-nat-${count.index + 1}" })
 }
 
 resource "aws_route_table" "app" {
-  count  = 3
-  vpc_id = aws_vpc.this.id
-  route {
-    cidr_block     = "0.0.0.0/0"
-    nat_gateway_id = aws_nat_gateway.this[count.index].id
-  }
-  tags = merge(local.common_tags, { Name = "${var.name}-app-rt-${count.index + 1}", Tier = "app" })
+  count  = local.shared ? 0 : 3
+  vpc_id = local.vpc_id
+  tags   = merge(local.common_tags, { Name = "${var.name}-app-rt-${count.index + 1}", Tier = "app" })
+}
+
+resource "aws_route" "app_nat" {
+  count                  = local.shared ? 0 : 3
+  route_table_id         = aws_route_table.app[count.index].id
+  destination_cidr_block = "0.0.0.0/0"
+  nat_gateway_id         = aws_nat_gateway.this[count.index].id
 }
 
 resource "aws_route_table_association" "app" {
   count          = 3
   subnet_id      = aws_subnet.app[count.index].id
-  route_table_id = aws_route_table.app[count.index].id
+  route_table_id = local.shared ? sort(data.aws_route_tables.shared_app[0].ids)[count.index] : aws_route_table.app[count.index].id
 }
 
 resource "aws_subnet" "database" {
   count                   = 3
-  vpc_id                  = aws_vpc.this.id
+  vpc_id                  = local.vpc_id
   availability_zone       = local.azs[count.index]
   cidr_block              = local.db_cidrs[count.index]
   map_public_ip_on_launch = false
@@ -181,7 +217,7 @@ resource "aws_subnet" "database" {
 }
 
 resource "aws_route_table" "database" {
-  vpc_id = aws_vpc.this.id
+  vpc_id = local.vpc_id
   tags   = merge(local.common_tags, { Name = "${var.name}-database-isolated-rt" })
 }
 
@@ -194,7 +230,7 @@ resource "aws_route_table_association" "database" {
 resource "aws_security_group" "alb" {
   name        = "${var.name}-alb-sg"
   description = "Public HTTP and HTTPS entry point"
-  vpc_id      = aws_vpc.this.id
+  vpc_id      = local.vpc_id
   ingress {
     from_port   = 80
     to_port     = 80
@@ -211,7 +247,7 @@ resource "aws_security_group" "alb" {
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
-    cidr_blocks = [var.vpc_cidr]
+    cidr_blocks = [local.network_cidr]
   }
   tags = merge(local.common_tags, { Name = "${var.name}-alb-sg" })
 }
@@ -219,7 +255,7 @@ resource "aws_security_group" "alb" {
 resource "aws_security_group" "app" {
   name        = "${var.name}-app-sg"
   description = "App accepts traffic only from the ALB"
-  vpc_id      = aws_vpc.this.id
+  vpc_id      = local.vpc_id
   ingress {
     from_port       = 8080
     to_port         = 8080
@@ -239,7 +275,7 @@ resource "aws_security_group" "database" {
   count       = var.enable_database ? 1 : 0
   name        = "${var.name}-db-sg"
   description = "PostgreSQL reachable only from app instances"
-  vpc_id      = aws_vpc.this.id
+  vpc_id      = local.vpc_id
   ingress {
     from_port       = 5432
     to_port         = 5432
@@ -250,7 +286,7 @@ resource "aws_security_group" "database" {
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
-    cidr_blocks = [var.vpc_cidr]
+    cidr_blocks = [local.network_cidr]
   }
   tags = merge(local.common_tags, { Name = "${var.name}-db-sg" })
 }
@@ -360,7 +396,7 @@ resource "aws_lb_target_group" "stable" {
   name                 = substr("${var.name}-stable", 0, 32)
   port                 = 8080
   protocol             = "HTTP"
-  vpc_id               = aws_vpc.this.id
+  vpc_id               = local.vpc_id
   deregistration_delay = 30
   health_check {
     path                = "/health"
@@ -376,7 +412,7 @@ resource "aws_lb_target_group" "canary" {
   name                 = substr("${var.name}-canary", 0, 32)
   port                 = 8080
   protocol             = "HTTP"
-  vpc_id               = aws_vpc.this.id
+  vpc_id               = local.vpc_id
   deregistration_delay = 30
   health_check {
     path                = "/health"
@@ -516,7 +552,7 @@ resource "aws_launch_template" "canary" {
 
 resource "aws_autoscaling_group" "stable" {
   name                      = "${var.name}-stable-asg"
-  min_size                  = 2
+  min_size                  = min(2, var.stable_desired)
   desired_capacity          = var.stable_desired
   max_size                  = 6
   vpc_zone_identifier       = aws_subnet.app[*].id
@@ -559,7 +595,7 @@ resource "aws_autoscaling_group" "stable" {
 
 resource "aws_autoscaling_group" "canary" {
   name                      = "${var.name}-canary-asg"
-  min_size                  = 1
+  min_size                  = min(1, var.canary_desired)
   desired_capacity          = var.canary_desired
   max_size                  = 3
   vpc_zone_identifier       = aws_subnet.app[*].id
@@ -630,7 +666,7 @@ resource "aws_db_instance" "this" {
   count                      = var.enable_database ? 1 : 0
   identifier_prefix          = "${var.name}-pg-"
   engine                     = "postgres"
-  engine_version             = "16.4"
+  engine_version             = "16.16"
   instance_class             = var.db_instance_class
   allocated_storage          = 20
   max_allocated_storage      = 100
@@ -644,7 +680,7 @@ resource "aws_db_instance" "this" {
   vpc_security_group_ids     = [aws_security_group.database[0].id]
   publicly_accessible        = false
   multi_az                   = true
-  backup_retention_period    = 7
+  backup_retention_period    = 1
   deletion_protection        = false
   skip_final_snapshot        = true
   auto_minor_version_upgrade = true

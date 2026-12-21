@@ -9,12 +9,21 @@
 # Evidence: save command output and screenshots in evidence/ after apply.
 # =============================================================================
 
+data "aws_vpc" "shared" {
+  filter {
+    name   = "tag:Name"
+    values = ["N2-mumbai-dev"]
+  }
+}
+
 module "platform" {
   providers = {
     aws        = aws
     aws.global = aws.global
   }
   source                    = "../../modules/rahbar-platform"
+  shared_vpc_id             = data.aws_vpc.shared.id
+  shared_subnet_base_cidr   = "10.0.208.0/20"
   name                      = "bootcamp-x1-capstone"
   project                   = var.project
   owner                     = var.owner
@@ -22,9 +31,10 @@ module "platform" {
   enable_database           = true
   db_password               = var.db_password
   certificate_arn           = var.certificate_arn
-  stable_desired            = 2
-  canary_desired            = 1
-  canary_weight             = 10
+  stable_desired            = 1
+  canary_desired            = 0
+  canary_weight             = 0
+  instance_type             = "t3.micro"
   enable_auto_rollback      = true
-  enable_global_accelerator = true
+  enable_global_accelerator = false
 }

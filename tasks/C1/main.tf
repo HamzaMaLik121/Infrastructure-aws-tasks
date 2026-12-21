@@ -105,7 +105,7 @@ resource "aws_config_config_rule" "required_tags" {
     owner             = "AWS"
     source_identifier = "REQUIRED_TAGS"
   }
-  input_parameters = jsonencode({ tag1 = "Project", tag2 = "Owner", tag3 = "Env" })
+  input_parameters = jsonencode({ tag1Key = "Project", tag2Key = "Owner", tag3Key = "Env" })
   depends_on       = [aws_config_configuration_recorder_status.this]
 }
 

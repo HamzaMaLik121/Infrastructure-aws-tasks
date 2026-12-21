@@ -22,10 +22,12 @@ cd "$ROOT"
 
 DRY_RUN=0
 LIST_ONLY=0
+ALL_VPCS=0
 for arg in "$@"; do
   case "$arg" in
     --dry-run) DRY_RUN=1 ;;
     --list) LIST_ONLY=1 ;;
+    --all-vpcs) ALL_VPCS=1 ;;
     -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg" >&2; exit 2 ;;
   esac
@@ -34,8 +36,9 @@ done
 STAMP="$(date +%Y%m%d-%H%M%S)"
 LOG="docs/apply-all-${STAMP}.log"
 
-# Apply order. N2 must come before N3, N4, N8 (they read the N2 VPC).
-APPLY_ORDER=(N1 I3 N2 N3 N4 N5 I5 N8 C1 C2 C3 C4 C5 C6 C7 C8 C9)
+# Apply order. N2 must come before N3, N4, N7, N8 (they read the N2 VPC).
+# C5-C9 and X1 reuse the N2 VPC and its NAT route tables, so they add no VPC.
+APPLY_ORDER=(N1 I3 N2 N7 N3 N4 N5 I5 N8 C1 C2 C3 C4 C5 C6 C7 C8 C9)
 if [[ -n "${TF_VAR_db_password:-}" ]]; then
   APPLY_ORDER+=(X1)
 fi
@@ -49,11 +52,10 @@ SKIP_REASONS=(
   "I6|needs instructor sandbox inputs (contractor_username, workload_bucket_arn)"
   "I8|script only - needs instructor broken fixtures"
   "N6|region-wide public access block - breaks public subnets; test and restore separately"
-  "N7|needs partner coordination and N2 route-table inputs (dev_route_table_ids)"
-  "N9|script only - needs partner fault injection"
+    "N9|script only - needs partner fault injection"
 )
 if [[ -z "${TF_VAR_db_password:-}" ]]; then
-  SKIP_REASONS+=("X1|needs TF_VAR_db_password (and ACM cert ARN for HTTPS)")
+  SKIP_REASONS+=("X1|needs TF_VAR_db_password (set it to include X1)")
 fi
 
 print_plan() {

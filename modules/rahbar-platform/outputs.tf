@@ -1,4 +1,4 @@
-output "vpc_id" { value = aws_vpc.this.id }
+output "vpc_id" { value = local.vpc_id }
 output "alb_dns_name" { value = aws_lb.this.dns_name }
 output "alb_arn" { value = aws_lb.this.arn }
 output "stable_asg_name" { value = aws_autoscaling_group.stable.name }

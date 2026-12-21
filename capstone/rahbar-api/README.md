@@ -2,7 +2,7 @@
 
 A dependency-free Python web app for the Rahbar capstone. It serves a small operations dashboard at `/` and a JSON API for the AWS tasks: ALB health checks, release identification, legacy route compatibility, canary releases, client-IP logging and graceful connection draining.
 
-Shipment data is dummy demo data held in memory. It resets when the process restarts, and each instance has its own copy (the app is stateless for the load balancer).
+Shipment data is dummy demo data. When `DB_HOST` is set (the X1 stack sets it from the RDS secret), the app creates a `shipments` table in PostgreSQL and stores every create and advance there, so changes survive restarts. Without `DB_HOST` (local Docker), data stays in memory and resets on restart.
 
 ## Run locally
 
@@ -50,7 +50,7 @@ The page reads everything from the API, so it also works behind the ALB and show
 - `GET /api/v2/cities`: covered cities, rate zones and services.
 - `GET /api/v2/quote?origin=&destination=&weight_kg=&service=`: price estimate in PKR.
 - `GET /release`: release ID and hostname for fleet inventory.
-- `GET /db/health`: PostgreSQL check. Returns 503 when no database is configured.
+- `GET /db/health`: PostgreSQL check. Returns 503 when no database is configured, 200 connected on X1.
 - `POST /photos?key=delivery/photo.jpg`: upload a delivery photo to S3 when `PHOTO_BUCKET` is set. Returns 503 otherwise.
 - `GET /slow?seconds=20`: bounded long request for connection-draining exercises.
 

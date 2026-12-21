@@ -82,3 +82,17 @@ variable "simulate_bad_canary" {
   type    = bool
   default = false
 }
+
+variable "shared_vpc_id" {
+  type        = string
+  default     = null
+  nullable    = true
+  description = "Reuse this existing VPC instead of creating one (for account VPC limits)."
+}
+
+variable "shared_subnet_base_cidr" {
+  type        = string
+  default     = null
+  nullable    = true
+  description = "A /20 block inside the shared VPC for this task's public, app and database subnets."
+}

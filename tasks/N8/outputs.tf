@@ -15,5 +15,5 @@ output "egress_only_gateway_id" {
 
 output "app_ipv6_route_table_ids" {
   description = "App route tables receiving the IPv6 default route."
-  value       = sort(tolist(aws_route.app_ipv6_default)[*].route_table_id)
+  value       = sort([for r in aws_route.app_ipv6_default : r.route_table_id])
 }

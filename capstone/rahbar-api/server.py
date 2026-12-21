@@ -18,8 +18,12 @@ VERSION = os.getenv("APP_VERSION", "v1.0.0")
 PORT = int(os.getenv("PORT", "8080"))
 SERVICE = "rahbar-tracking-api"
 STARTED = datetime.now(timezone.utc)
-logging.basicConfig(filename=os.getenv("LOG_FILE", "./rahbar-api.log"), level=logging.INFO,
-                    format="%(asctime)s %(levelname)s %(message)s")
+_log_format = "%(asctime)s %(levelname)s %(message)s"
+try:
+    logging.basicConfig(filename=os.getenv("LOG_FILE", "./rahbar-api.log"), level=logging.INFO,
+                        format=_log_format)
+except OSError:
+    logging.basicConfig(level=logging.INFO, format=_log_format)
 
 STATUS_FLOW = {
     "Booked": ["Picked up", "Delayed"],
@@ -75,6 +79,88 @@ SEED = [
 LOCK = threading.Lock()
 NEXT_SEQ = [1057]
 SHIPMENTS = []
+DB_CONFIGURED = bool(os.getenv("DB_HOST")) and psycopg is not None
+
+
+def db_connect():
+    return psycopg.connect(
+        host=os.getenv("DB_HOST"),
+        port=int(os.getenv("DB_PORT", "5432")),
+        dbname=os.getenv("DB_NAME", "rahbar"),
+        user=os.getenv("DB_USER", "rahbar_admin"),
+        password=os.getenv("DB_PASSWORD", ""),
+        sslmode=os.getenv("DB_SSLMODE", "require"),
+        connect_timeout=5,
+    )
+
+
+def db_ensure_schema(conn):
+    with conn.cursor() as cur:
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS shipments (
+                id   TEXT PRIMARY KEY,
+                data JSONB NOT NULL
+            )
+        """)
+        cur.execute("CREATE INDEX IF NOT EXISTS shipments_created_idx ON shipments ((data->>'created_at') DESC)")
+    conn.commit()
+
+
+def db_rows(conn):
+    with conn.cursor() as cur:
+        cur.execute("SELECT data FROM shipments ORDER BY (data->>'created_at') DESC, id DESC")
+        return [dict(row[0]) for row in cur.fetchall()]
+
+
+def db_seed_if_empty(conn):
+    with conn.cursor() as cur:
+        cur.execute("SELECT COUNT(*) FROM shipments")
+        count = cur.fetchone()[0]
+        if count == 0:
+            for row in SEED:
+                item = make_shipment(*row)
+                cur.execute(
+                    "INSERT INTO shipments (id, data) VALUES (%s, %s::jsonb) ON CONFLICT (id) DO NOTHING",
+                    (item["id"], json.dumps(item)),
+                )
+    conn.commit()
+
+
+def remember_shipments(items):
+    SHIPMENTS[:] = [copy.deepcopy(x) for x in items]
+    maxnum = 1056
+    for item in SHIPMENTS:
+        match = re.search(r"(\d+)$", str(item.get("id", "")))
+        if match:
+            maxnum = max(maxnum, int(match.group(1)))
+    NEXT_SEQ[0] = max(1057, maxnum + 1)
+
+
+def refresh_from_db():
+    if not DB_CONFIGURED:
+        return
+    try:
+        with db_connect() as conn:
+            db_ensure_schema(conn)
+            remember_shipments(db_rows(conn))
+    except Exception:
+        logging.exception("database refresh failed; serving cached data")
+
+
+def init_storage():
+    if DB_CONFIGURED:
+        try:
+            with db_connect() as conn:
+                db_ensure_schema(conn)
+                db_seed_if_empty(conn)
+                remember_shipments(db_rows(conn))
+            logging.info("storage=postgres rows=%d", len(SHIPMENTS))
+            return
+        except Exception:
+            logging.exception("database init failed; using memory data")
+    SHIPMENTS.clear()
+    seed_data()
+    logging.info("storage=memory rows=%d", len(SHIPMENTS))
 
 
 def iso(dt):
@@ -150,42 +236,77 @@ def seed_data():
 
 
 def get_shipment(sid):
-    for item in SHIPMENTS:
-        if item["id"].lower() == sid.lower():
-            return copy.deepcopy(item)
+    refresh_from_db()
+    with LOCK:
+        for item in SHIPMENTS:
+            if item["id"].lower() == sid.lower():
+                return copy.deepcopy(item)
     return None
+
+
+def advance_item(item):
+    next_options = STATUS_FLOW.get(item["status"], [])
+    if not next_options:
+        return None, "already_delivered"
+    old_status = item["status"]
+    new_status = next_options[0]
+    now = datetime.now(timezone.utc)
+    item["status"] = new_status
+    if new_status == "Delayed":
+        note = "Delayed at the %s hub. The operations team updated the ETA." % (item["origin"] if old_status == "Booked" else "transit")
+    elif new_status == "Delivered":
+        note = "Delivered and signed by the receiver."
+    elif new_status == "Out for delivery":
+        note = "Out for delivery with the %s rider." % item["destination"]
+    elif new_status == "In transit":
+        note = "Departed %s hub on the %s line." % (item["origin"], item["destination"])
+    else:
+        note = "Parcel scanned and collected by the line rider."
+    item["events"].append({
+        "status": new_status,
+        "at": iso(now),
+        "location": item["destination"] if new_status in ("Out for delivery", "Delivered") else item["origin"],
+        "note": note,
+    })
+    if new_status == "Delivered":
+        item["eta"] = iso(now)
+    elif new_status == "Delayed":
+        item["eta"] = iso(now + timedelta(hours=SERVICES[item["service"]]["hours"] + 14))
+    return item, None
 
 
 def advance_shipment(sid):
     with LOCK:
+        if DB_CONFIGURED:
+            try:
+                with db_connect() as conn:
+                    with conn.cursor() as cur:
+                        cur.execute("SELECT data FROM shipments WHERE upper(id) = upper(%s) FOR UPDATE", (sid,))
+                        row = cur.fetchone()
+                        if not row:
+                            return None, "not_found"
+                        item = dict(row[0])
+                        updated, err = advance_item(item)
+                        if err:
+                            return None, err
+                        cur.execute("UPDATE shipments SET data = %s::jsonb WHERE id = %s",
+                                    (json.dumps(updated), updated["id"]))
+                    conn.commit()
+                for index, existing in enumerate(SHIPMENTS):
+                    if existing["id"].lower() == updated["id"].lower():
+                        SHIPMENTS[index] = copy.deepcopy(updated)
+                        break
+                return copy.deepcopy(updated), None
+            except Exception:
+                logging.exception("database advance failed id=%s", sid)
+                return None, "database_error"
         for item in SHIPMENTS:
             if item["id"].lower() != sid.lower():
                 continue
-            next_options = STATUS_FLOW.get(item["status"], [])
-            if not next_options:
-                return None, "already_delivered"
-            old_status = item["status"]
-            new_status = next_options[0]
-            now = datetime.now(timezone.utc)
-            item["status"] = new_status
-            if new_status == "Delayed":
-                note = "Delayed at the %s hub. The operations team updated the ETA." % (item["origin"] if old_status == "Booked" else "transit")
-            elif new_status == "Delivered":
-                note = "Delivered and signed by the receiver."
-            elif new_status == "Out for delivery":
-                note = "Out for delivery with the %s rider." % item["destination"]
-            elif new_status == "In transit":
-                note = "Departed %s hub on the %s line." % (item["origin"], item["destination"])
-            else:
-                note = "Parcel scanned and collected by the line rider."
-            item["events"].append({"status": new_status, "at": iso(now),
-                                   "location": item["destination"] if new_status in ("Out for delivery", "Delivered") else item["origin"],
-                                   "note": note})
-            if new_status == "Delivered":
-                item["eta"] = iso(now)
-            elif new_status == "Delayed":
-                item["eta"] = iso(now + timedelta(hours=SERVICES[item["service"]]["hours"] + 14))
-            return copy.deepcopy(item), None
+            updated, err = advance_item(item)
+            if err:
+                return None, err
+            return copy.deepcopy(updated), None
     return None, "not_found"
 
 
@@ -223,6 +344,24 @@ def create_shipment(payload):
     if service == "COD" and cod <= 0:
         return None, "COD shipments need cod_pkr above 0"
     with LOCK:
+        if DB_CONFIGURED:
+            try:
+                with db_connect() as conn:
+                    with conn.cursor() as cur:
+                        cur.execute("SELECT pg_advisory_xact_lock(2026)")
+                        cur.execute("SELECT COALESCE(MAX(CAST(SUBSTRING(id FROM '[0-9]+$') AS INTEGER)), 1056) FROM shipments")
+                        maxid = int(cur.fetchone()[0])
+                        sid = "RB-2026-%d" % (maxid + 1)
+                        item = make_shipment(sid, sender, receiver, origin, destination, service, weight, cod, "Booked", 0)
+                        cur.execute("INSERT INTO shipments (id, data) VALUES (%s, %s::jsonb)",
+                                    (item["id"], json.dumps(item)))
+                    conn.commit()
+                SHIPMENTS.insert(0, copy.deepcopy(item))
+                NEXT_SEQ[0] = maxid + 2
+                return copy.deepcopy(item), None
+            except Exception:
+                logging.exception("database create failed")
+                return None, "database error"
         sid = "RB-2026-%d" % NEXT_SEQ[0]
         NEXT_SEQ[0] += 1
         item = make_shipment(sid, sender, receiver, origin, destination, service, weight, cod, "Booked", 0)
@@ -231,6 +370,7 @@ def create_shipment(payload):
 
 
 def list_shipments(status=None, query=None):
+    refresh_from_db()
     with LOCK:
         items = copy.deepcopy(SHIPMENTS)
     if status and status.lower() != "all":
@@ -243,6 +383,7 @@ def list_shipments(status=None, query=None):
 
 
 def compute_stats():
+    refresh_from_db()
     with LOCK:
         items = copy.deepcopy(SHIPMENTS)
     by_status = {s: 0 for s in STATUS_ORDER}
@@ -320,6 +461,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.respond(400, {"error": "invalid_body", "message": err})
             item, err = create_shipment(payload)
             if err:
+                if err == "database error":
+                    return self.respond(503, {"error": "database_error", "message": err})
                 return self.respond(400, {"error": "validation_failed", "message": err})
             logging.info("shipment_created id=%s client_ip=%s", item["id"], client_ip)
             return self.respond(201, {"shipment": item})
@@ -330,6 +473,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.respond(404, {"error": "not_found", "message": "shipment not found"})
             if err == "already_delivered":
                 return self.respond(409, {"error": "already_delivered", "message": "shipment is already delivered"})
+            if err == "database_error":
+                return self.respond(503, {"error": "database_error", "message": "database unavailable"})
             logging.info("shipment_advanced id=%s status=%s client_ip=%s", item["id"], item["status"], client_ip)
             return self.respond(200, {"shipment": item})
         return self.respond(404, {"error": "not_found", "path": parsed.path})
@@ -1166,5 +1311,5 @@ loadAll();
 
 
 if __name__ == "__main__":
-    seed_data()
+    init_storage()
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
